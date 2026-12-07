@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clínica BAK · Agenda académica</title>
+  <style>
+    body{font:16px system-ui,sans-serif;margin:0;background:#f3f6f8;color:#183047}header{background:#12344b;color:white;padding:24px max(24px,calc((100vw - 1040px)/2))}main{max-width:1040px;margin:auto;padding:24px;display:grid;grid-template-columns:340px 1fr;gap:24px}.card{background:white;border:1px solid #d9e2e8;border-radius:12px;padding:20px;box-shadow:0 2px 9px #12344b0d}h1,h2{margin:0 0 8px}p{line-height:1.45}label{display:block;font-weight:600;margin:14px 0 5px}input,select,button{font:inherit;box-sizing:border-box;width:100%;padding:10px;border:1px solid #afbec8;border-radius:7px}input[type=checkbox]{width:auto}button{background:#087e8b;color:white;border:0;font-weight:700;margin-top:18px;cursor:pointer}button:hover{background:#086975}button.small{width:auto;margin:0;padding:6px 10px;font-size:13px}.secondary{background:#e5edf1;color:#183047;margin-top:8px}.secondary:hover{background:#d0e0e8}.row{display:flex;gap:8px;align-items:center}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #e4ebef;padding:10px 6px}th{font-size:13px;color:#496070}.note{font-size:13px;color:#526775}.error{color:#a72d2d}.ok{color:#087044}@media(max-width:750px){main{display:block}.card{margin-bottom:18px}table{font-size:13px}}
+  </style>
+</head>
+<body>
+  <header><h1>Agenda de pabellones</h1><div>Clínica BAK · prototipo académico con datos ficticios</div></header>
+  <main>
+    <section class="card">
+      <h2>Registrar cirugía</h2>
+      <form id="form">
+        <label for="room">Pabellón</label><select id="room" required></select>
+        <label for="patient">Referencia ficticia de paciente</label><input id="patient" maxlength="80" placeholder="Ej.: PAC-001">
+        <label class="row"><input id="urgent" type="checkbox"> Urgencia (permite referencia pendiente)</label>
+        <label for="start">Inicio</label><input id="start" type="datetime-local" required>
+        <label for="end">Fin</label><input id="end" type="datetime-local" required>
+        <button id="save" type="submit">Guardar cirugía</button><button id="cancel" class="secondary" type="button" hidden>Cancelar edición</button>
+      </form>
+      <p id="message" role="status"></p>
+      <p class="note">La base de datos rechaza reservas superpuestas del mismo pabellón.</p>
+    </section>
+    <section class="card">
+      <h2>Agenda diaria</h2>
+      <label for="day">Día</label><input id="day" type="date">
+      <p id="count" class="note"></p>
+      <table><thead><tr><th>Horario</th><th>Pabellón</th><th>Referencia</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="agenda"></tbody></table>
+    </section>
+  </main>
+  <script>
+    const $=id=>document.getElementById(id);
+    const fmt=value=>new Date(value).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'});
+    const localInput=value=>{const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+    let editingId=null;function resetForm(){editingId=null;$('form').reset();$('save').textContent='Guardar cirugía';$('cancel').hidden=true}
+    const today=new Date();$('day').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+    async function request(url,options){const r=await fetch(url,options);const data=await r.json();if(!r.ok)throw new Error(data.error||'Error');return data}
+    async function loadRooms(){const rooms=await request('/api/pabellones');$('room').replaceChildren(...rooms.map(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.codigo+' · '+x.categoria;return o}))}
+    async function loadAgenda(){const from=new Date($('day').value+'T00:00:00');const to=new Date(from);to.setDate(to.getDate()+1);const rows=await request('/api/agenda?desde='+encodeURIComponent(from.toISOString())+'&hasta='+encodeURIComponent(to.toISOString()));$('agenda').replaceChildren(...rows.map(x=>{const tr=document.createElement('tr');for(const value of [fmt(x.inicio)+' – '+fmt(x.fin),x.pabellon,x.paciente_ref||'Pendiente',x.estado]){const td=document.createElement('td');td.textContent=value;tr.append(td)}const td=document.createElement('td');const button=document.createElement('button');button.type='button';button.textContent='Editar';button.className='small';button.addEventListener('click',()=>{editingId=x.id;$('room').value=x.pabellon_id;$('patient').value=x.paciente_ref||'';$('urgent').checked=x.urgente===1;$('start').value=localInput(x.inicio);$('end').value=localInput(x.fin);$('save').textContent='Guardar cambios';$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'});});td.append(button);tr.append(td);return tr}));$('count').textContent=rows.length+' cirugías en el día'}
+    $('day').addEventListener('change',()=>loadAgenda().catch(e=>$('count').textContent=e.message));
+    $('form').addEventListener('submit',async e=>{e.preventDefault();const msg=$('message');msg.className='';try{const inicio=new Date($('start').value).toISOString();const fin=new Date($('end').value).toISOString();const updating=editingId!==null;await request(updating?'/api/cirugias/'+editingId:'/api/cirugias',{method:updating?'PUT':'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pabellon_id:$('room').value,paciente_ref:$('patient').value,urgente:$('urgent').checked,inicio,fin})});msg.textContent=updating?'Cirugía actualizada':'Cirugía guardada';msg.className='ok';resetForm();await loadAgenda()}catch(err){msg.textContent=err.message;msg.className='error'}});
+    $('cancel').addEventListener('click',resetForm);
+    Promise.all([loadRooms(),loadAgenda()]).catch(e=>{$('message').textContent=e.message;$('message').className='error'});
+  </script>
+</body>
+</html>
