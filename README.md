@@ -15,13 +15,14 @@ Prototipo funcional para PostgreSQL 18.7: muestra 31 pabellones, consulta agenda
 2. Ejecutar `Esquema_Clinica_BAK_PostgreSQL.sql` y luego `seed.sql` en esa base. La extensión `btree_gist` debe estar disponible para impedir reservas superpuestas.
 3. Trabajar en esta copia local del repositorio. `node_modules` queda excluido de Git mediante `.gitignore`.
 4. Ejecutar `npm install` en esta carpeta.
-5. Definir `DATABASE_URL` con el usuario y clave de la base. No guardar credenciales en el repositorio. `.env.example` muestra el formato.
+5. Copiar `.env.example` a `.env` y reemplazar `usuario` y `clave` por las credenciales locales. `.env` está excluido de Git.
 6. Ejecutar `npm start` y abrir `http://localhost:3000`.
 
 En PowerShell, para una sesión local:
 
 ```powershell
-$env:DATABASE_URL='postgresql://usuario:clave@localhost:5432/clinica_bak'
+Copy-Item .env.example .env
+# Edita .env con tus credenciales antes de iniciar
 npm start
 ```
 
@@ -34,3 +35,4 @@ La tabla `RESERVA` usa una restricción de exclusión PostgreSQL sobre `RECURSO_
 ## Relación con la pauta
 
 El `.dmd` y el SQL cubren el modelamiento e identificación del motor. Este incremento ofrece una aplicación funcional de prueba para RF02, RF04, RF05 y RF08 en una parte acotada. Para completar el ejercicio se necesitan los demás flujos comprometidos, evidencia de la base ejecutada, capturas de la aplicación, registro de trabajo del equipo y resultados de pruebas reales.
+
