@@ -1,6 +1,6 @@
 # Clínica BAK · Ejercicio 2
 
-Prototipo funcional para PostgreSQL 18.7: muestra 31 pabellones, consulta agenda diaria, registra y reprograma cirugías planificadas o urgentes, y rechaza reservas simultáneas del mismo pabellón. Usa únicamente datos ficticios. Aún no incluye autenticación, asignación de personal, aseo, eventos, informes ni pruebas integradas.
+Prototipo funcional para PostgreSQL 18.7: muestra los 31 pabellones y su estado (libre, ocupado o en aseo) en el momento consultado, consulta la agenda diaria, registra y reprograma cirugías planificadas o urgentes, y rechaza reservas simultáneas del mismo pabellón. Usa únicamente datos ficticios. Aún no incluye autenticación, asignación de personal, aseo, eventos, informes ni pruebas integradas.
 
 ## Estructura
 
@@ -16,7 +16,7 @@ Prototipo funcional para PostgreSQL 18.7: muestra 31 pabellones, consulta agenda
 3. Trabajar en esta copia local del repositorio. `node_modules` queda excluido de Git mediante `.gitignore`.
 4. Ejecutar `npm install` en esta carpeta.
 5. Copiar `.env.example` a `.env` y reemplazar `usuario` y `clave` por las credenciales locales. `.env` está excluido de Git.
-6. Ejecutar `npm start` y abrir `http://localhost:3000`.
+6. Ejecutar `npm start` y abrir `http://localhost:3000` en el navegador. Al cambiar el código, detener el servidor con Ctrl+C e iniciarlo de nuevo. No abrir `index.html` directamente como archivo.
 
 En PowerShell, para una sesión local:
 

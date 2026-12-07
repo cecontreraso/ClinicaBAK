@@ -3,47 +3,199 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clínica BAK · Agenda académica</title>
+  <title>Clínica BAK | Agenda de pabellones</title>
   <style>
-    body{font:16px system-ui,sans-serif;margin:0;background:#f3f6f8;color:#183047}header{background:#12344b;color:white;padding:24px max(24px,calc((100vw - 1040px)/2))}main{max-width:1040px;margin:auto;padding:24px;display:grid;grid-template-columns:340px 1fr;gap:24px}.card{background:white;border:1px solid #d9e2e8;border-radius:12px;padding:20px;box-shadow:0 2px 9px #12344b0d}h1,h2{margin:0 0 8px}p{line-height:1.45}label{display:block;font-weight:600;margin:14px 0 5px}input,select,button{font:inherit;box-sizing:border-box;width:100%;padding:10px;border:1px solid #afbec8;border-radius:7px}input[type=checkbox]{width:auto}button{background:#087e8b;color:white;border:0;font-weight:700;margin-top:18px;cursor:pointer}button:hover{background:#086975}button.small{width:auto;margin:0;padding:6px 10px;font-size:13px}.secondary{background:#e5edf1;color:#183047;margin-top:8px}.secondary:hover{background:#d0e0e8}.row{display:flex;gap:8px;align-items:center}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #e4ebef;padding:10px 6px}th{font-size:13px;color:#496070}.note{font-size:13px;color:#526775}.error{color:#a72d2d}.ok{color:#087044}@media(max-width:750px){main{display:block}.card{margin-bottom:18px}table{font-size:13px}}
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#183047;background:#f3f6f8}
+    *{box-sizing:border-box}
+    body{margin:0}
+    header{background:#12344b;color:#fff;padding:24px max(20px,calc((100vw - 1120px)/2))}
+    header .heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:0 0 12px}p{line-height:1.5}
+    .subtitle{margin:0;color:#d9e8ee}.connection{border:1px solid #77919f;border-radius:20px;padding:6px 12px;font-size:13px}
+    .connection.ok{background:#0b6755;border-color:#0b6755}.connection.error{background:#9b2929;border-color:#9b2929}
+    main{max-width:1160px;margin:auto;padding:24px 20px 48px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px}
+    .card{background:#fff;border:1px solid #d9e2e8;border-radius:12px;padding:20px;box-shadow:0 2px 9px #12344b0d;min-width:0}
+    .agenda-card{grid-column:1/-1}.muted{color:#526775;font-size:14px}.feedback{min-height:24px;margin:14px 0 0}
+    .feedback.error{color:#a72d2d}.feedback.ok{color:#087044}
+    label{display:block;font-weight:600;margin:14px 0 5px}
+    input,select,button{font:inherit;border-radius:7px}
+    input:not([type=checkbox]),select{width:100%;padding:10px;border:1px solid #afbec8;background:#fff}
+    .checkbox{display:flex;align-items:center;gap:8px;font-weight:500}.checkbox input{margin:0}
+    button{border:0;padding:10px 14px;background:#087e8b;color:#fff;font-weight:700;cursor:pointer}
+    button:hover{background:#086975}button.secondary{background:#e5edf1;color:#183047}button.secondary:hover{background:#d0e0e8}
+    button[hidden]{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    .toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
+    .toolbar label{margin:0;flex:1;min-width:210px}.toolbar button{white-space:nowrap}
+    .stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .stat{background:#edf5f6;border:1px solid #d3e7e9;border-radius:8px;padding:8px 12px;font-size:14px}
+    .stat strong{font-size:18px;margin-right:4px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;border-bottom:1px solid #e4ebef;padding:10px 8px;vertical-align:middle}
+    th{font-size:13px;color:#496070;background:#f8fafb}td{font-size:14px}
+    .status{font-size:12px;font-weight:700;border-radius:16px;padding:5px 9px;white-space:nowrap}
+    .status.LIBRE{background:#e1f4e8;color:#11643c}.status.OCUPADO{background:#fce8e4;color:#a33929}
+    .status.EN_ASEO{background:#fff1d5;color:#805400}
+    .small{padding:6px 10px;font-size:13px}.empty{text-align:center;color:#526775;padding:24px}
+    @media(max-width:780px){main{grid-template-columns:1fr}.agenda-card{grid-column:auto}header{padding:20px}}
   </style>
 </head>
 <body>
-  <header><h1>Agenda de pabellones</h1><div>Clínica BAK · prototipo académico con datos ficticios</div></header>
+  <header>
+    <div class="heading">
+      <div><h1>Agenda de pabellones</h1><p class="subtitle">Clínica BAK · prototipo académico con datos ficticios</p></div>
+      <span id="connection" class="connection" role="status">Consultando PostgreSQL…</span>
+    </div>
+  </header>
   <main>
     <section class="card">
       <h2>Registrar cirugía</h2>
+      <p class="muted">Guarda una cirugía en un pabellón y horario. El sistema rechaza los solapamientos.</p>
       <form id="form">
         <label for="room">Pabellón</label><select id="room" required></select>
         <label for="patient">Referencia ficticia de paciente</label><input id="patient" maxlength="80" placeholder="Ej.: PAC-001">
-        <label class="row"><input id="urgent" type="checkbox"> Urgencia (permite referencia pendiente)</label>
+        <label class="checkbox"><input id="urgent" type="checkbox"> Urgencia (referencia opcional)</label>
         <label for="start">Inicio</label><input id="start" type="datetime-local" required>
         <label for="end">Fin</label><input id="end" type="datetime-local" required>
-        <button id="save" type="submit">Guardar cirugía</button><button id="cancel" class="secondary" type="button" hidden>Cancelar edición</button>
+        <div class="actions"><button id="save" type="submit">Guardar cirugía</button><button id="cancel" class="secondary" type="button" hidden>Cancelar edición</button></div>
       </form>
-      <p id="message" role="status"></p>
-      <p class="note">La base de datos rechaza reservas superpuestas del mismo pabellón.</p>
+      <p id="message" class="feedback" role="status"></p>
     </section>
     <section class="card">
-      <h2>Agenda diaria</h2>
-      <label for="day">Día</label><input id="day" type="date">
-      <p id="count" class="note"></p>
-      <table><thead><tr><th>Horario</th><th>Pabellón</th><th>Referencia</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="agenda"></tbody></table>
+      <h2>Pabellones en PostgreSQL</h2>
+      <div class="toolbar">
+        <label for="instant">Estado en este momento
+          <input id="instant" type="datetime-local">
+        </label>
+        <button id="refreshRooms" type="button" class="secondary">Consultar estado</button>
+      </div>
+      <div id="stats" class="stats" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pabellón</th><th>Tipo</th><th>Cirugía compleja</th><th>Estado</th></tr></thead>
+          <tbody id="rooms"></tbody>
+        </table>
+      </div>
+      <p id="roomsMessage" class="muted" role="status"></p>
+    </section>
+    <section class="card agenda-card">
+      <div class="toolbar">
+        <label for="day"><h2>Agenda diaria</h2><input id="day" type="date"></label>
+        <button id="refreshAgenda" type="button" class="secondary">Actualizar agenda</button>
+      </div>
+      <p id="count" class="muted" role="status"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Horario</th><th>Pabellón</th><th>Referencia</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="agenda"></tbody>
+        </table>
+      </div>
     </section>
   </main>
   <script>
-    const $=id=>document.getElementById(id);
-    const fmt=value=>new Date(value).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'});
-    const localInput=value=>{const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
-    let editingId=null;function resetForm(){editingId=null;$('form').reset();$('save').textContent='Guardar cirugía';$('cancel').hidden=true}
-    const today=new Date();$('day').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
-    async function request(url,options){const r=await fetch(url,options);const data=await r.json();if(!r.ok)throw new Error(data.error||'Error');return data}
-    async function loadRooms(){const rooms=await request('/api/pabellones');$('room').replaceChildren(...rooms.map(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.codigo+' · '+x.categoria;return o}))}
-    async function loadAgenda(){const from=new Date($('day').value+'T00:00:00');const to=new Date(from);to.setDate(to.getDate()+1);const rows=await request('/api/agenda?desde='+encodeURIComponent(from.toISOString())+'&hasta='+encodeURIComponent(to.toISOString()));$('agenda').replaceChildren(...rows.map(x=>{const tr=document.createElement('tr');for(const value of [fmt(x.inicio)+' – '+fmt(x.fin),x.pabellon,x.paciente_ref||'Pendiente',x.estado]){const td=document.createElement('td');td.textContent=value;tr.append(td)}const td=document.createElement('td');const button=document.createElement('button');button.type='button';button.textContent='Editar';button.className='small';button.addEventListener('click',()=>{editingId=x.id;$('room').value=x.pabellon_id;$('patient').value=x.paciente_ref||'';$('urgent').checked=x.urgente===1;$('start').value=localInput(x.inicio);$('end').value=localInput(x.fin);$('save').textContent='Guardar cambios';$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'});});td.append(button);tr.append(td);return tr}));$('count').textContent=rows.length+' cirugías en el día'}
-    $('day').addEventListener('change',()=>loadAgenda().catch(e=>$('count').textContent=e.message));
-    $('form').addEventListener('submit',async e=>{e.preventDefault();const msg=$('message');msg.className='';try{const inicio=new Date($('start').value).toISOString();const fin=new Date($('end').value).toISOString();const updating=editingId!==null;await request(updating?'/api/cirugias/'+editingId:'/api/cirugias',{method:updating?'PUT':'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pabellon_id:$('room').value,paciente_ref:$('patient').value,urgente:$('urgent').checked,inicio,fin})});msg.textContent=updating?'Cirugía actualizada':'Cirugía guardada';msg.className='ok';resetForm();await loadAgenda()}catch(err){msg.textContent=err.message;msg.className='error'}});
+    const $ = id => document.getElementById(id);
+    const fmt = value => new Date(value).toLocaleString('es-CL', {dateStyle:'short',timeStyle:'short'});
+    const localInput = value => {const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+    const category = {GENERAL:'General',OBSTETRICIA:'Obstetricia y ginecología',AMBULATORIO:'Ambulatorio',HEMODINAMICA:'Hemodinámica'};
+    const statusLabel = {LIBRE:'Libre',OCUPADO:'Ocupado',EN_ASEO:'En aseo'};
+    let editingId = null;
+    const today = new Date();
+    $('day').value = localInput(today).slice(0,10);
+    $('instant').value = localInput(today);
+    function resetForm(){
+      editingId=null;$('form').reset();$('save').textContent='Guardar cirugía';$('cancel').hidden=true;
+    }
+    function cell(value){
+      const td=document.createElement('td');td.textContent=String(value);return td;
+    }
+    async function request(url,options){
+      let response;
+      try{response=await fetch(url,options)}
+      catch{throw new Error('No se pudo contactar el servidor. Abre http://localhost:3000 y verifica que Node esté iniciado.')}
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Error del servidor');
+      return data;
+    }
+    function showError(error,target){
+      $(target).textContent=error.message;
+      if(target==='message')$(target).className='feedback error';
+      $('connection').textContent='Sin conexión a PostgreSQL';
+      $('connection').className='connection error';
+    }
+    async function loadRooms(){
+      if(!$('instant').value)return;
+      const instant=new Date($('instant').value).toISOString();
+      const rooms=await request('/api/pabellones?instante='+encodeURIComponent(instant));
+      const selected=$('room').value;
+      $('room').replaceChildren(...rooms.map(room=>{
+        const option=document.createElement('option');option.value=room.id;
+        option.textContent=room.codigo+' · '+(category[room.categoria]||room.categoria);
+        return option;
+      }));
+      if(rooms.some(room=>String(room.id)===selected))$('room').value=selected;
+      $('rooms').replaceChildren(...rooms.map(room=>{
+        const tr=document.createElement('tr');
+        tr.append(cell(room.codigo),cell(category[room.categoria]||room.categoria),cell(room.apto_compleja===1?'Sí':'No'));
+        const td=document.createElement('td'),badge=document.createElement('span');
+        badge.className='status '+room.estado;badge.textContent=statusLabel[room.estado]||room.estado;
+        td.append(badge);tr.append(td);return tr;
+      }));
+      const counts={LIBRE:0,OCUPADO:0,EN_ASEO:0};
+      for(const room of rooms)if(room.estado in counts)counts[room.estado]++;
+      $('stats').replaceChildren(...[
+        ['Registrados',rooms.length],['Libres',counts.LIBRE],['Ocupados',counts.OCUPADO],['En aseo',counts.EN_ASEO]
+      ].map(([label,count])=>{const span=document.createElement('span');span.className='stat';const strong=document.createElement('strong');strong.textContent=count;span.append(strong,document.createTextNode(label));return span}));
+      $('roomsMessage').textContent=rooms.length?'Estados consultados directamente desde PostgreSQL.':'No hay pabellones registrados.';
+      $('connection').textContent='PostgreSQL conectado';
+      $('connection').className='connection ok';
+    }
+    async function loadAgenda(){
+      const from=new Date($('day').value+'T00:00:00');
+      const to=new Date(from);to.setDate(to.getDate()+1);
+      const rows=await request('/api/agenda?desde='+encodeURIComponent(from.toISOString())+'&hasta='+encodeURIComponent(to.toISOString()));
+      const body=$('agenda');body.replaceChildren();
+      if(!rows.length){
+        const tr=document.createElement('tr'),td=document.createElement('td');
+        td.colSpan=5;td.className='empty';td.textContent='No hay cirugías registradas para este día.';
+        tr.append(td);body.append(tr);
+      }
+      for(const surgery of rows){
+        const tr=document.createElement('tr');
+        tr.append(cell(fmt(surgery.inicio)+' – '+fmt(surgery.fin)),cell(surgery.pabellon),cell(surgery.paciente_ref||'Pendiente'),cell(surgery.estado));
+        const td=document.createElement('td'),button=document.createElement('button');
+        button.type='button';button.textContent='Editar';button.className='small';
+        button.addEventListener('click',()=>{
+          editingId=surgery.id;$('room').value=surgery.pabellon_id;
+          $('patient').value=surgery.paciente_ref||'';$('urgent').checked=surgery.urgente===1;
+          $('start').value=localInput(surgery.inicio);$('end').value=localInput(surgery.fin);
+          $('save').textContent='Guardar cambios';$('cancel').hidden=false;
+          $('form').scrollIntoView({behavior:'smooth'});
+        });
+        td.append(button);tr.append(td);body.append(tr);
+      }
+      $('count').textContent=rows.length+' cirugías para el día seleccionado.';
+    }
+    $('refreshRooms').addEventListener('click',()=>loadRooms().catch(error=>showError(error,'roomsMessage')));
+    $('refreshAgenda').addEventListener('click',()=>loadAgenda().catch(error=>showError(error,'count')));
+    $('day').addEventListener('change',()=>loadAgenda().catch(error=>showError(error,'count')));
     $('cancel').addEventListener('click',resetForm);
-    Promise.all([loadRooms(),loadAgenda()]).catch(e=>{$('message').textContent=e.message;$('message').className='error'});
+    $('form').addEventListener('submit',async event=>{
+      event.preventDefault();const message=$('message');message.textContent='';message.className='feedback';
+      try{
+        const start=new Date($('start').value).toISOString(),end=new Date($('end').value).toISOString();
+        const updating=editingId!==null;
+        await request(updating?'/api/cirugias/'+editingId:'/api/cirugias',{
+          method:updating?'PUT':'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({pabellon_id:$('room').value,paciente_ref:$('patient').value,urgente:$('urgent').checked,inicio:start,fin:end})
+        });
+        message.textContent=updating?'Cirugía actualizada en PostgreSQL.':'Cirugía guardada en PostgreSQL.';
+        message.className='feedback ok';
+        $('day').value=localInput(start).slice(0,10);
+        $('instant').value=localInput(start);
+        resetForm();
+        await Promise.all([loadRooms(),loadAgenda()]);
+      }catch(error){showError(error,'message')}
+    });
+    Promise.all([loadRooms(),loadAgenda()]).catch(error=>showError(error,'message'));
   </script>
 </body>
 </html>

@@ -43,10 +43,25 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/pabellones') {
+      const instant = url.searchParams.has('instante')
+        ? iso(url.searchParams.get('instante'))
+        : new Date().toISOString();
       const result = await pool.query(`SELECT r."RECURSO_ID" AS id, r."CODIGO" AS codigo,
-        p."CATEGORIA" AS categoria, p."APTO_COMPLEJA" AS apto_compleja
-        FROM "RECURSO" r JOIN "PABELLON" p ON p."RECURSO_ID" = r."RECURSO_ID"
-        WHERE r."ACTIVO" = 1 ORDER BY r."CODIGO"`);
+        p."CATEGORIA" AS categoria, p."APTO_COMPLEJA" AS apto_compleja,
+        CASE b."TIPO" WHEN 'CIRUGIA' THEN 'OCUPADO'
+                      WHEN 'ASEO' THEN 'EN_ASEO'
+                      ELSE 'LIBRE' END AS estado
+        FROM "RECURSO" r
+        JOIN "PABELLON" p ON p."RECURSO_ID" = r."RECURSO_ID"
+        LEFT JOIN LATERAL (
+          SELECT x."TIPO" FROM "RESERVA" x
+          WHERE x."RECURSO_ID" = r."RECURSO_ID"
+            AND x."ESTADO" = 'ACTIVA'
+            AND x."INICIO" <= $1 AND x."FIN" > $1
+          LIMIT 1
+        ) b ON TRUE
+        WHERE r."ACTIVO" = 1
+        ORDER BY r."CODIGO"`, [instant]);
       return json(res, 200, result.rows);
     }
     if (req.method === 'GET' && url.pathname === '/api/agenda') {
