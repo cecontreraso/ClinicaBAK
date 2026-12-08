@@ -31,7 +31,7 @@ Si ya tienes el clon en `E:\Proyectos\ClinicaBAK`, entra en esa carpeta y ejecut
 
 ### 2. Crear y cargar PostgreSQL
 
-Crea una base vacía llamada `clinica_bak`. En pgAdmin: **Databases → Create → Database**. Abre el **Query Tool de esa base** y ejecuta estos archivos en este orden:
+Crea una base vacía llamada `ClinicaBAK`. En pgAdmin: **Databases → Create → Database**. Abre el **Query Tool de esa base** y ejecuta estos archivos en este orden:
 
 1. `Esquema_Clinica_BAK_PostgreSQL.sql`: extensión `btree_gist`, tablas, relaciones y restricción contra reservas superpuestas.
 2. `seed.sql`: sede ficticia y 31 pabellones.
@@ -40,9 +40,9 @@ También puedes hacerlo desde PowerShell, situado en la carpeta del repositorio:
 
 ```powershell
 $psql = 'C:\Program Files\PostgreSQL\18\bin\psql.exe'
-& $psql -U postgres -h localhost -p 5432 -d postgres -c 'CREATE DATABASE clinica_bak;'
-& $psql -U postgres -h localhost -p 5432 -d clinica_bak -v ON_ERROR_STOP=1 -f .\Esquema_Clinica_BAK_PostgreSQL.sql
-& $psql -U postgres -h localhost -p 5432 -d clinica_bak -v ON_ERROR_STOP=1 -f .\seed.sql
+& $psql -U postgres -h localhost -p 5432 -d postgres -c 'CREATE DATABASE "ClinicaBAK";'
+& $psql -U postgres -h localhost -p 5432 -d ClinicaBAK -v ON_ERROR_STOP=1 -f .\Esquema_Clinica_BAK_PostgreSQL.sql
+& $psql -U postgres -h localhost -p 5432 -d ClinicaBAK -v ON_ERROR_STOP=1 -f .\seed.sql
 ```
 
 Si la base ya existe, omite `CREATE DATABASE`. El esquema está pensado para una base vacía; no lo ejecutes por segunda vez sobre las mismas tablas. Para crear `btree_gist`, usa una cuenta con permisos suficientes. En pgAdmin comprueba la carga:
@@ -64,7 +64,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 Abre `.env` y reemplaza `usuario` y `clave` por los de tu PostgreSQL local:
 
 ```env
-DATABASE_URL=postgresql://postgres:TU_CONTRASEÑA@localhost:5432/clinica_bak
+DATABASE_URL=postgresql://postgres:TU_CONTRASEÑA@localhost:5432/ClinicaBAK
 PORT=3000
 ```
 
@@ -90,7 +90,7 @@ El resultado esperado es **31**. Prueba una referencia ficticia como `PAC-001`, 
 
 | Síntoma | Revisión |
 |---|---|
-| Node inicia, pero la página indica error del servidor | Confirma que `clinica_bak` existe, que ejecutaste los dos SQL y que `DATABASE_URL` apunta a esa base. |
+| Node inicia, pero la página indica error del servidor | Confirma que `ClinicaBAK` existe, que ejecutaste los dos SQL y que `DATABASE_URL` apunta a esa base. |
 | Error de autenticación de PostgreSQL | Revisa usuario y contraseña en `.env`; no publiques el archivo. |
 | No se pudo contactar el servidor | Abre `http://localhost:3000`, mantén `npm start` activo y comprueba `PORT`. |
 | La agenda muestra 0 cirugías | Es normal después de `seed.sql`: ese archivo solo carga salas ficticias. |
